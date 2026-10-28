@@ -1,0 +1,744 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+# Review status: self-assessed by the author, with an in-house referee pass and a second round
+# of three in-house reviews (AI-assisted) applied to this surface before submission
+# (2026-10-28; see the review block below). Pin: Lean
+# leanprover/lean4:v4.35.0-rc2, Mathlib 065356127b1dc0016f66b7283ce0ce2c4055aa55, required in
+# git form in lakefile.toml. Comparator checks that Solution.lean proves exactly the nine
+# statements of Challenge.lean (which imports Mathlib only) using only propext, Quot.sound and
+# Classical.choice; the Lean kernel and the axiom audit (AxiomAudit.lean) are the acceptance
+# criteria. The pinned Mathlib definitions the statements import are quoted verbatim in
+# MATHLIB_DEFINITIONS.md and kernel-checked in DefinitionAudit.lean (not compared).
+
+project:
+  name: "CHSH bounds for contractions by dilation: Tsirelson's bound, the classical bound under a commuting party, and the necessity of noncommutativity"
+  description: >-
+    Kernel-checked transfer of the exact CHSH constants for self-adjoint
+    involutions (Mathlib's IsCHSHTuple in a C*-normed ring: the norm of the
+    CHSH operator T = A0 B0 + A0 B1 + A1 B0 - A1 B1 is at most 2*sqrt(2),
+    equals 2 under a commuting party (the equality in a nontrivial real
+    C*-normed algebra; the <= forms in every C*-normed ring), and exceeds 2
+    only if both parties are noncommuting) to self-adjoint CONTRACTIONS,
+    together with the state corollary. A CHSH contraction tuple is four self-adjoint operators of
+    norm at most 1 with the four cross-party commutations - IsCHSHTuple with
+    the involution relations relaxed to norm bounds. The route is the Halmos
+    dilation A -> A (x) Z + sqrt(1 - A^2) (x) X (Halmos 1950), applied with
+    ONE ANCILLA PER OBSERVABLE: the four dilations form a Mathlib IsCHSHTuple
+    on n (x) (C^2)^(x)4, every commutation relation among the four
+    observables transfers to the dilations, the dilated CHSH operator
+    compresses to T, and compression does not increase the operator norm, so
+    every involution bound transfers. One ancilla per party would not do: for
+    B0 = 1, B1 = 0 the single-ancilla dilations 1 (x) Z and 1 (x) X
+    anticommute, so the commuting-party bound would not transfer. Nine
+    compared statements: for n x n complex matrices (l2-operator norm),
+    norm T <= 2*sqrt(2), norm T <= 2 if either party commutes, and
+    2 < norm T forces both parties noncommuting; for every density matrix
+    rho, (1/2)|Re tr(rho T)| <= sqrt(2), and <= 1 under a commuting party;
+    the same three norm bounds for bounded operators on a complete complex
+    inner-product space (ampliation on the Hilbert sum WithLp 2 (E x E));
+    and, RESTATED, the parallelogram bound
+    norm(A0 (B0 + B1) + A1 (B0 - B1)) <= 2*sqrt(2) for four operators of norm
+    at most 1 with no self-adjointness and no commutation (folklore;
+    formalized in Lean by Physical Superintelligence, 2026-10-23; proved
+    independently here). The involution constants are the author's
+    registered entry PALOMAR-2026-08-19-000007, re-proved here as library
+    support and not compared. The bounds themselves are classical (Tsirelson
+    1980; the commuting-algebra bound as used by Summers and Werner 1987);
+    new in this entry, relative to the Lean prior art recorded under sources
+    (PSI's parallelogram and Hilbert-space state bounds; Lean-QIT's
+    Kronecker-form state bound for contractions), are the contraction
+    statements in the forms stated and their derivation from the involution
+    constants by dilation (statements 1 and 6 are, as statements, the
+    self-adjoint cross-commuting case of the parallelogram bound; their
+    novelty is the route). The Challenge imports Mathlib
+    only; the three structures it uses (IsCHSHContractionTuple for matrices,
+    IsDensityMatrix, Hilbert.IsCHSHContractionTuple for operators) are
+    verbatim copies of the library's, checked byte for byte by
+    scripts/check_challenge_definitions.py. The Mathlib definitions the
+    statements import (the scoped l2-operator norm on matrices, PosSemidef
+    under ComplexOrder, IsSelfAdjoint and the adjoint, the trace, the
+    operator norm, WithLp 2, IsCHSHTuple) are quoted verbatim from the
+    pinned source with permalinks in MATHLIB_DEFINITIONS.md and
+    kernel-checked in DefinitionAudit.lean, a default build target that is
+    not compared.
+  authors:
+    - "Stephanie Alexander"
+  license: "MIT"
+  responsible_maintainers:
+    - "Stephanie Alexander"
+
+classification:
+  arxiv: ["quant-ph", "math-ph", "math.OA"]
+  msc2020: ["81P40", "81P15", "47A20", "46L05"]
+
+sources:
+  # Prior-art sweep of 2026-10-27/28 (Mathlib at the pin, PSI oqp-batch-2026, Isabelle/AFP,
+  # CoqQ, physlib, Lean-QuantumInfo, openai/math, QuAIR/Lean-QIT, vidick/MIPRE-formalization,
+  # and a GitHub-wide code search for IsCHSHTuple, Tsirelson, CHSH (Lean, Coq, Isabelle) on
+  # 2026-10-28; literature primaries where reachable). Each entry records how it was verified.
+  # No proof of the contraction case by dilation was found; Lean-QIT proves the Kronecker-form
+  # state-level 2*sqrt(2) for Hermitian contractions by a sum-of-squares certificate (not by
+  # dilation; no commuting-party or noncommutativity statement).
+  - title: "Quantum generalizations of Bell's inequality"
+    authors:
+      - "B. S. Cirel'son (Tsirelson)"
+    id: "Letters in Mathematical Physics 4 (1980) 93-100"
+    type: "article"
+    # Crossref-verified 2026-10-28: title, author, journal, volume 4, pages 93-100, March 1980.
+    # The hypothesis class (Hermitian operators of norm at most 1) is taken from two
+    # secondaries: the Avis-Moriyama-Owari survey arXiv:0812.4887 (IEICE Trans. Fundamentals
+    # E92-A(5) (2009) 1254-1267, DOI 10.1587/transfun.E92.A.1254), Theorem 1(5), and Pisier,
+    # "Grothendieck's theorem, past and present", section 1, eq. (1.6), citing "[156, Th. 1]"
+    # = this paper. The copy located
+    # (https://www.informationphilosopher.com/solutions/scientist/bell/Tsirelson.pdf) is a scan
+    # without a text layer and the author's own archive was unreachable, so the primary was not
+    # read.
+    location: "https://doi.org/10.1007/BF00417500"
+    relationship: "formalizes"
+    note: >-
+      Theorem 1, as restated by Avis-Moriyama-Owari (arXiv:0812.4887, section
+      4, condition (5)), characterizes the correlation matrices
+      Tr(A_i (x) B_j rho) of Hermitian operators with |A_i| <= I, |B_j| <= I
+      on H_A (x) H_B; the CHSH bound 2*sqrt(2) for self-adjoint contractions
+      is its corollary, which the paper states for its observable class. The
+      compared statements formalize that stated corollary, not the
+      correlation-matrix characterization: they are the commuting-operator
+      form on one space (A_i B_j = B_j A_i), which contains the tensor-product
+      case - bell_correlation_le_sqrt_two for matrices, and
+      chsh_norm_le_of_contractions and Hilbert.chsh_norm_le_of_contractions as
+      the operator-norm form (from which the density-matrix form follows,
+      statement 4; the converse direction is not formalized), all obtained by
+      dilation rather than Tsirelson's argument. The 1980 text was not
+      readable (scan without text layer); the operator class is taken from the
+      survey and from Pisier.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Bell's inequalities and quantum field theory. I. General setting"
+    authors:
+      - "Stephen J. Summers"
+      - "Reinhard F. Werner"
+    id: "Journal of Mathematical Physics 28 (1987) 2440-2447"
+    type: "article"
+    # Crossref-verified 2026-10-28 (volume 28, pages 2440-2447, October 1987). The abstract
+    # (Crossref record, fetched 2026-10-28) confirms the setting - Bell's inequalities "studied
+    # in some detail in the framework of C*-algebras", with "maximal Bell correlations
+    # beta(phi, A(O1), A(O2))" defined for two subsystems in a state phi. The body was not
+    # opened (the publisher page was not reachable on 2026-10-28); Summers 1997
+    # (funct-an/9701003), Theorem 1.1, states that both bounds - beta <= sqrt(2) ("first given
+    # in" Cirel'son 1980) and beta <= 1 for an abelian algebra - "were proven" in this paper,
+    # with the supremum over -1 <= A_i, B_i <= 1. The relationship is recorded as background
+    # while the primary is unopened; independently-proves is supportable on that secondary.
+    location: "https://doi.org/10.1063/1.527733"
+    relationship: "background"
+    note: >-
+      Defines the Bell correlation beta as one half of the supremum of the
+      CHSH expression over self-adjoint contractions of two commuting
+      algebras; the bounds beta at most sqrt(2), and beta = 1 when one
+      algebra is abelian, by reduction to the extreme points (self-adjoint
+      unitaries), are attributed to this paper by Summers 1997
+      (funct-an/9701003), Theorem 1.1 (the abstract confirms the setting and
+      the definition of beta only; see the comment above).
+      The compared statements bell_correlation_le_sqrt_two,
+      bell_correlation_le_one_of_comm and
+      Hilbert.chsh_norm_le_two_of_contractions_of_comm are the matrix and
+      operator-norm forms of these bounds, obtained by dilation rather than
+      convexity.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Quantum analogues of the Bell inequalities. The case of two spatially separated domains"
+    authors:
+      - "B. S. Tsirel'son"
+    id: "Journal of Soviet Mathematics 36 (1987) 557-570"
+    type: "article"
+    # Crossref-verified 2026-10-28 (volume 36, pages 557-570, February 1987); not opened.
+    location: "https://doi.org/10.1007/BF01663472"
+    relationship: "background"
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "On the violation of Bell's inequality in quantum theory"
+    authors:
+      - "Lawrence J. Landau"
+    id: "Physics Letters A 120 (1987) 54-56"
+    type: "article"
+    # Crossref-verified 2026-10-28: Physics Letters A 120, 54-56, February 1987, L. J. Landau.
+    location: "https://doi.org/10.1016/0375-9601(87)90075-2"
+    relationship: "background"
+    note: >-
+      The C*-identity T^2 = 4 + [A0,A1][B1,B0] for self-adjoint involutions,
+      which the involution entry PALOMAR-2026-08-19-000007 formalizes and
+      Involutions.lean re-proves as library support. Landau's converse (both
+      parties noncommuting implies a violating state) is not formalized here.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Maximal violation of Bell's inequalities is generic in quantum field theory"
+    authors:
+      - "Stephen J. Summers"
+      - "Reinhard F. Werner"
+    id: "Communications in Mathematical Physics 110 (1987) 247-259"
+    type: "article"
+    # Crossref-verified 2026-10-28 (volume 110, pages 247-259, June 1987); not opened.
+    location: "https://doi.org/10.1007/BF01207366"
+    relationship: "background"
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Normal dilations and extensions of operators"
+    authors:
+      - "Paul R. Halmos"
+    id: "Summa Brasiliensis Mathematicae 2 (1950) 125-134"
+    type: "article"
+    # No DOI. Pages 125-134 confirmed through the AMS and Springer reference lists (MR 44036 =
+    # MR0044036); the 1950 origin also through Arveson's survey arXiv:0902.3989; the Selecta
+    # reprint is DOI 10.1007/978-1-4613-8208-9_9 (1983, pp. 113-122). Not opened.
+    location: "https://mathscinet.ams.org/mathscinet-getitem?mr=44036"
+    relationship: "background"
+    note: >-
+      The 2 x 2 block unitary dilation of a contraction on H + H. The package's
+      halmos A = A (x) Z + sqrt(1 - A^2) (x) X is its self-adjoint case
+      (Dilation.lean, HilbertDilation.lean). The one-ancilla-per-observable
+      design that makes the dilated quadruple a CHSH tuple, with intra-party
+      commutation transferring, was written for this package and is not taken
+      from a source; separate ancillas per measurement are a standard device,
+      and no source was found stating that they preserve intra-party
+      commutation for this purpose. The same commutation-preserving,
+      one-ancilla-per-measurement Halmos-Naimark dilation is formalized in Lean
+      for POVMs in commuting-operator strategies by Vidick
+      (vidick/MIPRE-formalization, MIPRE/Foundations/CommutingDilation.lean and
+      HalmosDilation.lean, 2026-09-29, Apache-2.0), where it is not applied to
+      CHSH constants, does not dilate self-adjoint contractions to involutions,
+      and does not consider intra-party commutation. In print, the
+      POVM-to-projective reduction in the commuting-operator model is standard
+      (Paulsen, Severini, Stahlke, Todorov and Winter 2016, section 2, citing
+      Paulsen-Todorov 2015; Fritz 2012, Prop. 3.4, via GNS); none of these
+      states the CHSH contraction constants by dilation.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "The CHSH inequality: Tsirelson's upper-bound and other results"
+    authors:
+      - "Mnacho Echenim"
+      - "Mehdi Mhalla"
+      - "Coraline Mori"
+    id: "Archive of Formal Proofs, entry TsirelsonBound (Echenim, Mhalla, Mori), 2023-04-18; companion paper: M. Echenim and M. Mhalla, J. Autom. Reason. 68 (2024) art. 2, DOI 10.1007/s10817-023-09689-9, arXiv:2306.12535"
+    type: "software"
+    # Theory source read 2026-10-28 (mirror of thys/TsirelsonBound/Tsirelson.thy): CHSH_cond
+    # requires A0 * A0 = 1, A1 * A1 = 1, B0 * B0 = 1, B1 * B1 = 1 on complex n x n matrices
+    # with 0 < n; CHSH_cond_hermit adds hermitian.
+    location: "https://www.isa-afp.org/entries/TsirelsonBound.html"
+    relationship: "background"
+    note: >-
+      Isabelle/HOL prior art for the INVOLUTION matrix case: the operator-norm
+      bound 2*sqrt(2), the equality 2 under a commuting party, the Landau
+      identity, and density-matrix bounds, all for Hermitian involutions on
+      complex n x n matrices (sign convention CHSH_op = A0 B1 - A0 B0 + A1 B0
+      + A1 B1; hypothesis 0 < n). Not contractions; not infinite dimension.
+      The compared statements of this entry are the contraction forms, which
+      that entry does not contain.
+    license: "BSD-3-Clause"
+    author_endorsement: "not-contacted"
+  - title: "oqp-batch-2026, result oqp12 (VacuumBellSeparation library)"
+    authors:
+      - "Physical Superintelligence (PSI)"
+    id: "github.com/physical-superintelligence/oqp-batch-2026, release 2026-10-23, HEAD da37af2 (2026-10-26)"
+    type: "software"
+    # Source read 2026-10-27 in a local clone: Bell/TsirelsonBound.lean, Gaussian/ContractionDilation.lean,
+    # Bell/ReflectionReduction.lean, Bell/Theorem31.lean.
+    location: "https://github.com/physical-superintelligence/oqp-batch-2026"
+    relationship: "background"
+    note: >-
+      Lean prior art for the restated statement 9: norm_chshOp_le_two_sqrt_two
+      (the parallelogram bound for contractions on a complete complex
+      inner-product space, stated under CompleteSpace H; statement 9 here
+      drops completeness) and for the state-level sqrt(2) in the vacuum
+      setting (chshValue_le_sqrt_two per quartet, bellCorrelation_le_sqrt_two
+      for the supremum). Related mechanisms, named for the reviewer:
+      Gaussian.contractionDilation, the defect-operator isometry
+      x -> (Cx, sqrt(1 - C*C) x) into WithLp 2 (E x E), used there for
+      Hansen's inequality (contraction_rpow_le), not for CHSH and not an
+      involution; and chsh_bound_of_reflections with
+      saContractions_subset_closure_convexHull_reflections, a convexity
+      transfer of an arbitrary state-level constant from reflections to
+      contractions inside von Neumann algebras. PSI states no operator-norm
+      form of it, no commuting-party instance and no
+      necessity-of-noncommutativity statement; the transfer lemma is generic
+      in the constant and, instantiated with an abelian algebra and the
+      reflection-level bound 2, would give the state-level analogue of
+      statements 2 and 5, which the repository does not contain. The
+      package's independent proof of statement 9 copies no code.
+    license: "Apache-2.0"
+    author_endorsement: "not-contacted"
+  - title: "Lean-QIT: QIT/Nonlocality/Tsirelson.lean (ContractionModel; value_le_two_mul_sqrt_two)"
+    authors:
+      - "QuAIR Team (Chengkai Zhu, Ziao Tang, Guocheng Zhen, Yimeng Cao, Yusheng Zhao, Ranyiliu Chen, Xuanqiang Zhao, Lei Zhang, Xin Wang)"
+    id: "github.com/QuAIR/Lean-QIT, QIT/Nonlocality/Tsirelson.lean; file first committed 9ae9f8ac25 (2026-06-21), tag v0.2.0 a081b343 (2026-10-22), HEAD 8a931d4 (2026-10-22); library paper arXiv:2607.09632 (2026-07-10), which does not mention CHSH"
+    type: "software"
+    # Source read 2026-10-28 (GitHub API raw at HEAD and at the first commit).
+    location: "https://github.com/QuAIR/Lean-QIT/blob/8a931d4bda61ba503cfc0728704cfef5dedf2cff/QIT/Nonlocality/Tsirelson.lean"
+    relationship: "background"
+    note: >-
+      Lean prior art for the state-level constant sqrt(2) at matrix level:
+      ContractionModel (Hermitian A_x, B_y with 1 - A^2, 1 - B^2 positive
+      semidefinite, in Kronecker form A (x) 1, 1 (x) B on a finite tensor
+      product) and value_le_two_mul_sqrt_two, Re tr(rho T) <= 2*sqrt(2), by
+      the sum-of-squares certificate 2*sqrt(2) - T = (1/sqrt 2)[(A0 -
+      (B0+B1)/sqrt 2)^2 + (A1 - (B0-B1)/sqrt 2)^2 + (1-A0^2) + (1-A1^2) +
+      (1-B0^2) + (1-B1^2)]; also chshValue_le_two_mul_sqrt_two for binary
+      POVM realizations. No operator-norm statement, no general
+      cross-commuting form, no absolute value, no commuting-party bound, no
+      necessity of noncommutativity, no infinite dimension. The compared
+      statement bell_correlation_le_sqrt_two differs in all of these; no
+      code is copied.
+    license: "Apache-2.0"
+    author_endorsement: "not-contacted"
+  - title: "MIPRE-formalization: MIPRE/Foundations/HalmosDilation.lean and CommutingDilation.lean (commutation-preserving Halmos-Naimark dilation of POVMs)"
+    authors:
+      - "Thomas Vidick"
+    id: "github.com/vidick/MIPRE-formalization, MIPRE/Foundations/HalmosDilation.lean and MIPRE/Foundations/CommutingDilation.lean; both first committed 3d2cc92c93 (2026-09-29), HEAD 5926bdf (2026-10-15); the repository is registered as PALOMAR-2026-10-09-000012"
+    type: "software"
+    # Source read 2026-10-28 (GitHub, at HEAD 5926bdf); author name from the registry record of
+    # PALOMAR-2026-10-09-000012 and the repository description.
+    location: "https://github.com/vidick/MIPRE-formalization/blob/5926bdff5db621f44682a101007ef2fe3ae8d970/MIPRE/Foundations/CommutingDilation.lean"
+    relationship: "background"
+    note: >-
+      A commutation-preserving Halmos-Naimark dilation of POVMs to
+      projection-valued measures, one measurement per ancilla, for
+      commuting-operator strategies (Halmos.extension, Halmos.naimark,
+      Halmos.proj, commute_diagonal_proj_naimark; dilateLeft,
+      correlation_dilateLeft, commutingOperatorValue_eq_iSup_isProjective):
+      the same mechanism as the package's four-ancilla design, applied to a
+      different object (POVMs to PVMs, not self-adjoint contractions to
+      involutions), without CHSH operators, norm bounds or intra-party
+      commutation transfer. No code is copied.
+    license: "Apache-2.0"
+    author_endorsement: "not-contacted"
+  - title: "Finite Weyl polynomials and the approach to Tsirelson's bound in relativistic scalar quantum field theory"
+    authors:
+      - "J. G. A. Caribe"
+      - "M. S. Guimaraes"
+      - "I. Roditi"
+      - "S. P. Sorella"
+    id: "arXiv:2608.20926 (2026-08-21)"
+    type: "preprint"
+    # Read 2026-10-28 (arXiv HTML), section II.2.
+    location: "https://arxiv.org/abs/2608.20926"
+    relationship: "background"
+    note: >-
+      A pen-and-paper Cauchy-Schwarz and parallelogram derivation of the bound
+      for Hermitian contractions; cited as evidence that the contraction case
+      is used in current work without a dedicated reference.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Robust CHSH Self-Testing with Finite-Energy GKP States"
+    authors:
+      - "Farzin Salek"
+      - "Masahito Hayashi"
+    id: "arXiv:2608.11122 (2026-08-11)"
+    type: "preprint"
+    # Read 2026-10-28 (arXiv HTML, v1), Appendix B ("Extension of the CHSH bound by finite-rank
+    # approximation"): "The upper bound is the usual Tsirelson bound for Hermitian contractions."
+    location: "https://arxiv.org/abs/2608.11122"
+    relationship: "background"
+    note: >-
+      Appendix B invokes "the usual Tsirelson bound for Hermitian
+      contractions" (norm at most 2*sqrt(2) for the CHSH operator
+      A0 (x) (B0 + B1) + A1 (x) (B0 - B1) of Hermitian contractions
+      A_x = 2 E_x - 1, B_y = 2 F_y - 1) without a dedicated reference; cited,
+      with Caribe et al., as evidence of the folklore status of the
+      contraction bound restated as statement 9.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Mathlib: Algebra/Star/CHSH.lean (IsCHSHTuple; tsirelson_inequality)"
+    authors:
+      - "Kim Morrison"
+    id: "Mathlib, Mathlib/Algebra/Star/CHSH.lean at revision 065356127b1dc0016f66b7283ce0ce2c4055aa55 (the package's pin)"
+    type: "source code"
+    location: "https://github.com/leanprover-community/mathlib4/blob/065356127b1dc0016f66b7283ce0ce2c4055aa55/Mathlib/Algebra/Star/CHSH.lean"
+    relationship: "background"
+    note: >-
+      Declarations: IsCHSHTuple (the structure, lines 88-100 at the pin;
+      quoted in MATHLIB_DEFINITIONS.md) and tsirelson_inequality.
+      The vocabulary of the compared statements: a CHSH contraction tuple is
+      Mathlib's IsCHSHTuple with the involution relations A^2 = 1, B^2 = 1
+      relaxed to norm bounds, and the dilated quadruple in the proofs is a
+      Mathlib IsCHSHTuple. Mathlib's tsirelson_inequality (the operator-level
+      ceiling in an ordered star-algebra) is not used: the bound is derived
+      through the C*-norm argument of the involution entry
+      (PALOMAR-2026-08-19-000007) and transferred by dilation.
+    license: "Apache-2.0"
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "Isabelle/AFP TsirelsonBound (Echenim, Mhalla, Mori; 2023-04-18)"
+    relationship: "independent"
+    note: >-
+      An independent formalization, in Isabelle/HOL, of the involution matrix
+      case: CHSH_op_L2_op_nrm_le (norm at most 2*sqrt(2)),
+      CHSH_op_commute_L2_op_nrm_eq (norm equal to 2 under a commuting party),
+      CHSH_op_square (the Landau identity), CHSH_expect_gen_leq and
+      CHSH_expect_commute_leq (density-matrix bounds). Its CHSH_cond requires
+      A0 * A0 = 1 and the three analogues, so none of its theorems covers
+      self-adjoint contractions, and none covers infinite dimension; the
+      compared statements here are the contraction forms.
+  - id: "PSI oqp-batch-2026, oqp12 VacuumBellSeparation (release 2026-10-23)"
+    relationship: "independent"
+    note: >-
+      An independent Lean formalization of the parallelogram bound for
+      contractions (norm_chshOp_le_two_sqrt_two; the restated statement 9 of
+      this entry) and of the state-level bound sqrt(2) for commuting von
+      Neumann algebras (chshValue_le_sqrt_two, bellCorrelation_le_sqrt_two).
+      Its convexity transfer from reflections to self-adjoint contractions
+      (chsh_bound_of_reflections) is a different mechanism at state level;
+      PSI states none of statements 2-3 and 7-8, and its parallelogram
+      theorem implies 1 and 6 as statements (the novelty of 1 and 6 here is
+      the dilation proof); its contractionDilation is the defect-operator
+      isometry used for Hansen's inequality, not an involutive dilation.
+  - id: "QuAIR/Lean-QIT, QIT.Bell.CHSH.ContractionModel.value_le_two_mul_sqrt_two (2026-06-21)"
+    relationship: "independent"
+    note: >-
+      An independent Lean formalization of the matrix, Kronecker-form,
+      state-level bound Re tr(rho T) <= 2*sqrt(2) for Hermitian contractions
+      (1 - A^2 positive semidefinite) by a sum-of-squares certificate with
+      defect terms, predating PSI's state bound by four months; it has no
+      operator-norm statement, no general cross-commuting form, no absolute
+      value, no commuting-party bound, no necessity of noncommutativity and no
+      infinite dimension, and the compared statement bell_correlation_le_sqrt_two
+      differs from it in all of these.
+  - id: "vidick/MIPRE-formalization, MIPRE/Foundations/CommutingDilation.lean and HalmosDilation.lean (2026-09-29; HEAD 5926bdf 2026-10-15; registered PALOMAR-2026-10-09-000012)"
+    relationship: "other"
+    note: >-
+      A commutation-preserving Halmos-Naimark dilation of POVMs to
+      projection-valued measures, one measurement per ancilla, for
+      commuting-operator strategies; the same mechanism as the package's
+      four-ancilla design, applied to a different object (POVMs to PVMs, not
+      self-adjoint contractions to involutions) and without CHSH bounds or
+      intra-party commutation transfer.
+  - id: "Mathlib Mathlib/Algebra/Star/CHSH.lean (IsCHSHTuple)"
+    relationship: "builds-on"
+    note: >-
+      IsCHSHTuple is the target of the dilation: the four dilated operators
+      form a Mathlib IsCHSHTuple, to which the involution constants apply.
+  - id: "leanprover-community/physlib, PhyslibAlpha/QuantumMechanics/StinespringDilation.lean"
+    relationship: "other"
+    note: >-
+      A unitary dilation of a Kraus channel with an ancilla; a different
+      dilation, recorded for completeness (physlib also carries Stinespring's
+      theorem for CP maps in
+      PhyslibAlpha/ProbabilisticTheory/CStarAlgebra/Stinespring/Dilation.lean,
+      likewise a channel dilation, not an involutive dilation of a
+      contraction).
+  - id: "PALOMAR-2026-08-19-000007 (https://palomar-registry.org/entry.html?id=PALOMAR-2026-08-19-000007; stalex444/pdt-lean, PdtTsirelsonExact.lean)"
+    relationship: "builds-on"
+    note: >-
+      The author's registered entry on the exact CHSH constants for
+      involutions (registered Challenge namespace TsirelsonTightness, compared
+      names chsh_norm_le, chsh_norm_of_comm, noncomm_of_chsh_norm_gt_two among
+      others; v1 commit 22b7d810, v2 commit 0dae307f; library
+      PdtTsirelsonExact.lean, namespace PDT, branch norm-entry): for any
+      Mathlib IsCHSHTuple in a C*-normed ring, norm T <= 2*sqrt(2); norm T = 2
+      if either party's pair commutes (the equality in a nontrivial real
+      C*-normed algebra, i.e. under Nontrivial R and NormedAlgebra over the
+      reals; the <= forms in every C*-normed ring); and norm T > 2 forces both
+      parties noncommuting (the Landau/Tsirelson C*-argument through the
+      identity T^2 = 4 + [A0,A1][B1,B0]). This entry
+      extends it from involutions to contractions: Involutions.lean re-proves
+      those results at this package's Mathlib pin (with the <= forms stated
+      without a Nontrivial hypothesis, so that the transfer allows the empty
+      index type), and the compared statements are their contraction forms
+      obtained by the four-ancilla Halmos dilation, plus the state corollary
+      and the Hilbert-space form. The involution results themselves are not
+      compared here.
+
+status:
+  scope: >-
+    Formalized, nine compared theorems in namespace
+    TsirelsonContractions.Entry (Challenge.lean, proved in Solution.lean by
+    the library). Statements 1-3, matrices: for a CHSH contraction tuple of
+    n x n complex matrices (n a finite type with decidable equality;
+    self-adjoint, l2-operator norm at most 1, cross-party commuting),
+    chsh_norm_le_of_contractions gives norm T <= 2*sqrt(2);
+    chsh_norm_le_two_of_contractions_of_comm gives norm T <= 2 if
+    A0 A1 = A1 A0 or B0 B1 = B1 B0; noncomm_of_chsh_norm_gt_two_of_contractions
+    gives A0 A1 <> A1 A0 and B0 B1 <> B1 B0 from 2 < norm T. Statements 4-5,
+    states: for every density matrix rho (positive semidefinite, trace 1),
+    bell_correlation_le_sqrt_two gives (1/2)|Re tr(rho T)| <= sqrt(2) and
+    bell_correlation_le_one_of_comm gives <= 1 under a commuting party.
+    Statements 6-8, bounded operators on a complete complex inner-product
+    space E (operator norm): Hilbert.chsh_norm_le_of_contractions,
+    Hilbert.chsh_norm_le_two_of_contractions_of_comm,
+    Hilbert.noncomm_of_chsh_norm_gt_two_of_contractions, the same three
+    bounds. Statement 9, restated: chsh_norm_le_two_sqrt_two_of_contractions,
+    the parallelogram bound norm(A0 (B0 + B1) + A1 (B0 - B1)) <= 2*sqrt(2)
+    for four operators of norm at most 1 on any complex inner-product space
+    (completeness not needed), with no self-adjointness and no commutation.
+    No physical claim is part of the compared statements: they assert norm
+    and trace inequalities for operators, nothing stronger. The involution
+    constants (Involutions.lean), the dilation lemmas (Dilation.lean,
+    HilbertDilation.lean), the matrix instance of the parallelogram bound
+    (chsh_norm_le_of_norm_le_one) and noncomm_of_bell_correlation_gt_one are
+    proved in the package but not compared.
+  sorry_count: 0  # Solution and library; the nine Challenge placeholders are the comparison surface
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "TsirelsonContractions.Entry.chsh_norm_le_of_contractions"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "TsirelsonContractions.Entry.chsh_norm_le_two_of_contractions_of_comm"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "TsirelsonContractions.Entry.noncomm_of_chsh_norm_gt_two_of_contractions"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "TsirelsonContractions.Entry.bell_correlation_le_sqrt_two"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "TsirelsonContractions.Entry.bell_correlation_le_one_of_comm"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "TsirelsonContractions.Entry.Hilbert.chsh_norm_le_of_contractions"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "TsirelsonContractions.Entry.Hilbert.chsh_norm_le_two_of_contractions_of_comm"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "TsirelsonContractions.Entry.Hilbert.noncomm_of_chsh_norm_gt_two_of_contractions"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "TsirelsonContractions.Entry.chsh_norm_le_two_sqrt_two_of_contractions"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Anthropic Claude Fable 5.1 (claude-fable-5-1, 2026)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI-assisted proof drafting iterated against lake build under the
+        author's direction: statement fixed, proof drafted, built, first
+        error read, fixed, rebuilt. Every declaration kernel-checked and
+        axiom-audited (AxiomAudit.lean: #print axioms for 135 library
+        declarations and the nine compared theorems).
+      cost:
+        wall_time: >-
+          Package, 2026-10-27: eleven lake build invocations, about 2.5
+          hours (the library: parallelogram bound, involution port, matrix
+          dilation, transfer, state corollary, Hilbert-space dilation).
+          Comparison surface, the same day: three lake build invocations;
+          the Challenge, Solution and axiom audit compiled on the first
+          build, and the later builds followed docstring edits only.
+        spend_usd: "subscription-based"
+        hardware: "local machine (macOS, Apple silicon)"
+      prompting_notes: >-
+        Targets and the compared set fixed by the author; the four-ancilla
+        design chosen after the one-ancilla-per-party counterexample
+        (B0 = 1, B1 = 0) showed that intra-party commutation does not
+        transfer with a single ancilla; proofs iterated against the compiler
+        module by module.
+    - method: "manual"
+      models: []
+      framework: "n/a"
+      tool_setup: >-
+        Author-directed target selection, statement design and acceptance;
+        the compared statements audited by the author against the library
+        modules.
+      cost:
+        wall_time: "included in the sessions above"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Human-directed, machine-verified workflow: the author fixes targets and
+    reviews statements; AI assistance drafts and repairs proofs; the Lean
+    kernel is the acceptance criterion. Comparator checks that the theorems
+    proved in Solution.lean are exactly the statements in Challenge.lean,
+    using only the three standard axioms.
+
+fidelity:
+  divergences: >-
+    The compared statements use three named structures rather than inline
+    hypotheses: IsCHSHContractionTuple (self-adjoint, norm at most 1, four
+    cross-party commutations) for matrices and for bounded operators, and
+    IsDensityMatrix (Matrix.PosSemidef under the scoped ComplexOrder on C,
+    trace 1). Challenge.lean carries verbatim copies of the library's
+    definitions, so the Challenge and Solution statements agree constant for
+    constant; the copies are checked byte for byte. Matrices carry the
+    l2-operator norm (Mathlib's scoped instance Matrix.Norms.L2Operator);
+    for self-adjoint A the hypothesis norm A <= 1 is equivalent to
+    -1 <= A <= 1 in the Loewner order, but the Loewner form is not stated.
+    The bounds are inequalities: the exact involution constant norm T = 2
+    under a commuting party (PALOMAR-2026-08-19-000007) becomes the upper
+    bound norm T <= 2 for contractions, which is not an equality (the zero
+    tuple has T = 0); the <= forms of the involution results are stated in
+    the library without a Nontrivial hypothesis so that the empty index type
+    is allowed. The commuting-party hypothesis is the disjunction
+    A0 A1 = A1 A0 or B0 B1 = B1 B0. In statements 4-5 the correlation is
+    (1/2)|Re tr(rho T)| (the Summers-Werner normalization, classical bound 1,
+    Tsirelson bound sqrt(2)); for a density matrix rho and a CHSH contraction
+    tuple the trace tr(rho T) is real (proved in the library,
+    trace_mul_chsh_real), so the real part loses nothing; the trace is taken
+    in the form (rho * T).trace with Mathlib's Matrix.trace. Statements 6-8
+    require completeness of E (adjoints, hence IsSelfAdjoint for E ->L[C] E,
+    and the continuous functional calculus for the defect operator);
+    statement 9 does not. Statement 9 is stated in the factored form
+    A0 (B0 + B1) + A1 (B0 - B1) of its Lean source rather than the expanded
+    T; the library also proves the expanded form
+    (chsh_norm_le_two_sqrt_two_of_contractions'). Attainment is not part of
+    any compared statement.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Stephanie Alexander"
+  notes: >-
+    Self-assessed; not peer-reviewed. An in-house referee pass (AI-assisted,
+    2026-10-28) checked the nine compared statements against the library and
+    the alignment block, re-ran the verbatim-copy check and the axiom audit,
+    reproduced the build at the pin (8944 jobs at that pass; 8946 after the
+    uncompared audit file DefinitionAudit.lean was added in applying it; nine
+    Challenge placeholders, nine standard-axiom triples) and checked the six
+    DOIs against Crossref;
+    its three blocking text findings (a wrong Landau DOI, a stale header
+    comment, an unhedged novelty sentence) and its non-blocking wording items
+    were applied. It was followed, dated 2026-10-28, by a second round of
+    three independent in-house reviews (AI-assisted): a registry-criteria
+    reading (2 blocking, 10 non-blocking), a statement-fidelity review with a
+    rebuild, fresh re-elaboration of every source, an elaborated-type
+    comparison of the nine statements across the two environments, a
+    whole-library axiom scan and numerical checks of the dilation design
+    (0 blocking, 3 non-blocking), and a prior-art sweep at the HEADs of the
+    day (2 blocking, 8 non-blocking). All 4 blocking and 19 of the 21
+    non-blocking findings were applied as text and metadata edits (three
+    mislabelled line ranges in MATHLIB_DEFINITIONS.md, the manifest's root
+    package name, novelty sentences re-scoped to the proof route and to the
+    Lean prior art of Lean-QIT and MIPRE-formalization, source notes
+    corrected); of the two not applied, one was a conditional header-style
+    suggestion with no mechanical effect and one proposed a line-range change
+    that the pinned source shows to be unnecessary. A third in-house pass
+    (AI-assisted, 2026-10-28) audited the applied edits against the sources
+    and found no blocking problem. No Lean statement or proof changed in any
+    round (the uncompared audit file DefinitionAudit.lean was added in the
+    first). The review notes are held by the author and are not in the
+    repository.
+
+alignment:
+  namespace: "TsirelsonContractions.Entry"
+  statements:
+    - source: "New relative to PALOMAR-2026-08-19-000007 and the parallelogram bound as a proof: the dilation transfer of the involution bound norm T <= 2*sqrt(2) of PALOMAR-2026-08-19-000007 to matrices of norm at most 1; as a statement, a case of statement 9 (the bound itself: Tsirelson 1980; the involution matrix case is also in Isabelle/AFP TsirelsonBound, Echenim-Mhalla-Mori 2023, involutions only)"
+      lean: "TsirelsonContractions.Entry.chsh_norm_le_of_contractions"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For a CHSH contraction tuple of n x n complex matrices (self-adjoint,
+        l2-operator norm at most 1, cross-party commuting), norm T <= 2*sqrt(2).
+        Proved by dilating each observable on its own ancilla
+        (IsCHSHContractionTuple.dil: the four dilations form a Mathlib
+        IsCHSHTuple), applying the involution bound chsh_norm_le, and
+        compressing (chsh_norm_le_chsh_dil_norm: norm T <= norm of the dilated
+        operator, since a principal submatrix along an injection has no larger
+        l2-operator norm).
+    - source: "New in this entry: the contraction form of the exact constant norm T = 2 under a commuting party of PALOMAR-2026-08-19-000007 (as an upper bound; the involution matrix equality is also in Isabelle/AFP TsirelsonBound, CHSH_op_commute_L2_op_nrm_eq)"
+      lean: "TsirelsonContractions.Entry.chsh_norm_le_two_of_contractions_of_comm"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        If in addition A0 A1 = A1 A0 or B0 B1 = B1 B0, then norm T <= 2. This
+        is the statement that forces one ancilla per observable: the
+        intra-party commutation must transfer to the dilations
+        (dil1_commute_dil2, dil3_commute_dil4), which fails with one ancilla
+        per party (B0 = 1, B1 = 0).
+    - source: "New in this entry: the contraction form of the necessity of noncommutativity of PALOMAR-2026-08-19-000007"
+      lean: "TsirelsonContractions.Entry.noncomm_of_chsh_norm_gt_two_of_contractions"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        A CHSH contraction tuple with 2 < norm T has A0 A1 <> A1 A0 and
+        B0 B1 <> B1 B0. Contrapositive of statement 2 in each party.
+    - source: "New in this entry in the stated form (general cross-commuting matrices, absolute value, Summers-Werner normalization), the matrix state corollary of statement 1; Lean prior art for the state-level constant: Lean-QIT QIT.Bell.CHSH.ContractionModel.value_le_two_mul_sqrt_two (Kronecker form, 2026-06-21, SOS certificate) and PSI chshValue_le_sqrt_two / bellCorrelation_le_sqrt_two (Hilbert space, states on commuting von Neumann algebras, 2026-10-23, parallelogram bound)"
+      lean: "TsirelsonContractions.Entry.bell_correlation_le_sqrt_two"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For every density matrix rho (positive semidefinite, trace 1) and
+        every CHSH contraction tuple, (1/2)|Re tr(rho T)| <= sqrt(2). Proved
+        from statement 1 and the expectation bound |Re tr(rho T)| <= norm T
+        for self-adjoint T (with S = sqrt(rho): S T S <= norm T * S S in the
+        Loewner order, the trace is monotone on positive semidefinite
+        matrices, and tr(S T S) = tr(rho T)); cross-commutation makes T
+        self-adjoint.
+    - source: "New in this entry: the state corollary of statement 2"
+      lean: "TsirelsonContractions.Entry.bell_correlation_le_one_of_comm"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        Under a commuting party, (1/2)|Re tr(rho T)| <= 1 for every density
+        matrix rho: statement 2 and the expectation bound.
+    - source: "New in this entry as a proof (dilation transfer); as a statement, the self-adjoint cross-commuting case of statement 9 and of PSI's norm_chshOp_le_two_sqrt_two (2026-10-23), for bounded operators on a complete complex inner-product space"
+      lean: "TsirelsonContractions.Entry.Hilbert.chsh_norm_le_of_contractions"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For a CHSH contraction tuple of bounded operators on a complete
+        complex inner-product space E, norm T <= 2*sqrt(2). The same dilation
+        with the ampliation on the Hilbert sum WithLp 2 (E x E) (amp A = A (+) A,
+        pauliDil P Q = [[P, Q], [Q, -P]], corner = compression to the first
+        summand, defect A = CFC.sqrt (1 - A * A) in the C*-algebra E ->L[C] E),
+        four ancillas on the iterated sum.
+    - source: "New in this entry: the Hilbert-space form of statement 2"
+      lean: "TsirelsonContractions.Entry.Hilbert.chsh_norm_le_two_of_contractions_of_comm"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        Under a commuting party, norm T <= 2 for bounded operators on a
+        complete complex inner-product space.
+    - source: "New in this entry: the Hilbert-space form of statement 3"
+      lean: "TsirelsonContractions.Entry.Hilbert.noncomm_of_chsh_norm_gt_two_of_contractions"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        2 < norm T forces both parties noncommuting, for bounded operators on
+        a complete complex inner-product space.
+    - source: "Restated: folklore (the parallelogram law applied to B0 x, B1 x, then (a + b)^2 <= 2(a^2 + b^2)); formalized in Lean by Physical Superintelligence (VacuumBellSeparation.norm_chshOp_le_two_sqrt_two, 2026-10-23, Apache-2.0); proved independently in this package, no code copied"
+      lean: "TsirelsonContractions.Entry.chsh_norm_le_two_sqrt_two_of_contractions"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        Four bounded operators of norm at most 1 on a complex inner-product
+        space (completeness not needed), with no self-adjointness and no
+        commutation hypothesis, satisfy
+        norm(A0 (B0 + B1) + A1 (B0 - B1)) <= 2*sqrt(2); PSI's Lean statement
+        assumes CompleteSpace H. Included as the comparison point: of the
+        routes known to the author (parallelogram; Lean-QIT's sum-of-squares
+        certificate with defect terms; dilation) all give the constant
+        2*sqrt(2), and the parallelogram route does not give statements 2-3, 5
+        and 7-8 (they rest on the involution identity
+        T^2 = 4 + [A0,A1][B1,B0]), which the dilation route transfers here.
+
+acknowledgements: >-
+  Built on Mathlib and the Lean 4 toolchain - in particular the IsCHSHTuple
+  structure of Algebra/Star/CHSH.lean (Kim Morrison), the C*-algebra and
+  continuous-functional-calculus APIs (CFC.sqrt, Commute.cfc_nnreal,
+  CStarAlgebra.star_left_conjugate_le_norm_smul), the Kronecker product and
+  the l2-operator norm on matrices, and the Hilbert sum WithLp 2; thanks to
+  the leanprover community. The parallelogram statement (9) is restated from
+  the Lean development of Physical Superintelligence (VacuumBellSeparation,
+  2026-10-23, Apache-2.0), with an independent proof. The dilation is
+  Halmos's (1950). Developed with AI assistance (Anthropic Claude, in Claude
+  Code) under the author's direction.

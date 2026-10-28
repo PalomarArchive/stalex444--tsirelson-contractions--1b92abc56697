@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "TsirelsonContractions.Entry.chsh_norm_le_of_contractions",
+    "TsirelsonContractions.Entry.chsh_norm_le_two_of_contractions_of_comm",
+    "TsirelsonContractions.Entry.noncomm_of_chsh_norm_gt_two_of_contractions",
+    "TsirelsonContractions.Entry.bell_correlation_le_sqrt_two",
+    "TsirelsonContractions.Entry.bell_correlation_le_one_of_comm",
+    "TsirelsonContractions.Entry.Hilbert.chsh_norm_le_of_contractions",
+    "TsirelsonContractions.Entry.Hilbert.chsh_norm_le_two_of_contractions_of_comm",
+    "TsirelsonContractions.Entry.Hilbert.noncomm_of_chsh_norm_gt_two_of_contractions",
+    "TsirelsonContractions.Entry.chsh_norm_le_two_sqrt_two_of_contractions"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

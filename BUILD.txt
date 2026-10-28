@@ -1,0 +1,317 @@
+tsirelson-contractions -- kernel build record, 2026-10-28, round 2 (second-round review findings applied)
+Toolchain: leanprover/lean4:v4.35.0-rc2; Mathlib rev 065356127b1dc0016f66b7283ce0ce2c4055aa55 (unchanged)
+Changes since the first 2026-10-28 record below: text and metadata only, plus the manifest's root
+  package name. Docstring-only edits in Challenge.lean (header: `DecidableEq n` named; the registered
+  names and the nontrivial-real-algebra hypothesis of the prior entry's equality; the novelty
+  sentences of statements 1, 4, 6 and 9 re-scoped to the proof route and to the Lean prior art of
+  Lean-QIT and MIPRE-formalization; the AFP sign convention) and in TsirelsonContractions/
+  Involutions.lean (a duplicated phrase), Parallelogram.lean (inner-product space, completeness not
+  needed), State.lean (the per-quartet PSI name; Lean-QIT), Dilation.lean, Transfer.lean and
+  HilbertDilation.lean (sweep lists extended by Lean-QIT, MIPRE-formalization and the GitHub-wide
+  code search). formalization.yaml: two sources and two related_formalizations added (Lean-QIT;
+  MIPRE-formalization); the Tsirelson, Summers-Werner, Halmos, AFP, PSI, physlib and
+  PALOMAR-2026-08-19-000007 notes corrected; the alignment sources of statements 1, 4, 6 and 9
+  re-scoped; review.notes rewritten for the second round. README.md edited to match.
+  MATHLIB_DEFINITIONS.md: three line-range labels and their permalink anchors corrected
+  (Analysis/CStarAlgebra/Matrix.lean 275-285; Analysis/Complex/Order.lean 35-53;
+  Analysis/Matrix/Order.lean 46-60) and the headline sentence reworded. lake-manifest.json: the
+  root "name" changed from a foreign project's name to "pdt_tsirelson_contractions" (the lakefile's
+  package name); no lake update; Lake accepted the manifest unchanged otherwise. No Lean statement,
+  proof, declaration name, hypothesis or import changed: Solution.lean, AxiomAudit.lean,
+  DefinitionAudit.lean, comparator.json, TsirelsonContractions.lean, lakefile.toml, lean-toolchain
+  and scripts/check_challenge_definitions.py are byte-identical to the previous record (same
+  SHA-256 in SHA256SUMS.txt: Solution 9f7c683c..., AxiomAudit 5a8eb03e..., DefinitionAudit
+  13fc9240..., comparator 0a058e6d...).
+Build: lake build (defaultTargets ["TsirelsonContractions", "Challenge", "Solution", "AxiomAudit",
+  "DefinitionAudit"]) -> exit 0; one invocation after the edits, green, 8946 jobs (the edited
+  modules and their dependents re-elaborated, the rest replayed from the .lake cache)
+  build log tail (continuation lines omitted):
+    warning: Challenge.lean:287:8: declaration uses `sorry`
+    warning: Challenge.lean:307:8: declaration uses `sorry`
+    info: AxiomAudit.lean:162:0: 'TsirelsonContractions.Entry.chsh_norm_le_two_sqrt_two_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    Build completed successfully (8946 jobs).
+  warnings in the build log: 9 (the nine Challenge placeholders, now at lines 206, 216, 225, 244,
+    253, 268, 277, 287, 307 after the docstring edits); errors: 0
+  `lake env lean Challenge.lean`: exit 0, exactly nine `declaration uses sorry` warnings (the lines
+    above), no other output
+  `lake env lean Solution.lean`: exit 0, the nine axiom infos (each [propext, Classical.choice,
+    Quot.sound]) and nothing else
+  verbatim-copy check (scripts/check_challenge_definitions.py, re-run 2026-10-28): PASS --
+    Transfer.lean 39-58, State.lean 31-39, HilbertDilation.lean 443-458 match byte for byte (the
+    ranges moved under the header docstring edits; the blocks are unchanged); 9 sorry tokens /
+    9 compared / 9 theorem declarations
+  `lake comparator`: not run locally -- the command requires a bubblewrap (bwrap) sandbox, which is
+    Linux-only; the preflight workflow runs it
+  SHA256SUMS.txt: regenerated over the same 18 files in the same order;
+    `shasum -a 256 -c SHA256SUMS.txt`: 18/18 OK
+
+MATHLIB_DEFINITIONS.md: 30 excerpts from 14 pinned Mathlib files, each compared byte for byte
+  against its labelled line range at raw.githubusercontent.com, revision
+  065356127b1dc0016f66b7283ce0ce2c4055aa55, on 2026-10-28 after the three label corrections:
+  30/30 identical; the 14 file permalinks answered HTTP 200 (the line anchors are checked by the
+  byte comparison, not by HTTP).
+
+----------------------------------------------------------------------------------------------------
+(the first record of 2026-10-28 follows, unchanged apart from its title line and one bracketed
+ correction; its Challenge line numbers, verbatim-check ranges and Challenge hash predate the
+ round-2 edits -- the current ones are above)
+
+tsirelson-contractions -- kernel build record, 2026-10-28 (pre-submission review findings applied; review notes not shipped)
+Toolchain: leanprover/lean4:v4.35.0-rc2; Mathlib rev 065356127b1dc0016f66b7283ce0ce2c4055aa55 (unchanged)
+Changes since the 2026-10-27 record below: docstring-only edits in TsirelsonContractions/Dilation.lean,
+  Transfer.lean, HilbertDilation.lean (provenance wording) and Involutions.lean (lineage pointer to the
+  registered entry); DefinitionAudit.lean added as a fifth default target (imports Mathlib only; not
+  compared; 23 theorems, the kernel-checked companion of MATHLIB_DEFINITIONS.md, new); formalization.yaml,
+  README.md and SHA256SUMS.txt (regenerated, 18 files) edited. No Lean statement or proof changed:
+  Challenge.lean, Solution.lean, AxiomAudit.lean, comparator.json, Parallelogram.lean and State.lean are
+  byte-identical to the 2026-10-27 record (same SHA-256 in SHA256SUMS.txt: Challenge 0b3c3424...,
+  Solution 9f7c683c..., AxiomAudit 5a8eb03e..., comparator 0a058e6d...).
+Build: lake build (defaultTargets ["TsirelsonContractions", "Challenge", "Solution", "AxiomAudit",
+  "DefinitionAudit"]) -> exit 0; two invocations (#1 after the edits, green, 8946 jobs; #2 after removing
+  three unused-section-variable linter warnings from DefinitionAudit.lean, green)
+  build log tail (#2, continuation lines omitted):
+    warning: Challenge.lean:266:8: declaration uses `sorry`
+    warning: Challenge.lean:283:8: declaration uses `sorry`
+    ℹ [8945/8946] Built DefinitionAudit (2.2s)
+    info: DefinitionAudit.lean:253:0: 'DefinitionAudit.isCHSHTuple_iff' does not depend on any axioms
+    Build completed successfully (8946 jobs).
+  warnings in the build log: 9 (the nine Challenge placeholders); errors: 0
+  `lake env lean Challenge.lean`: exit 0, exactly nine `declaration uses sorry` warnings (lines 193, 203,
+    212, 225, 234, 247, 256, 266, 283), no errors
+  `lake env lean Solution.lean`: exit 0, the nine axiom infos (each [propext, Classical.choice,
+    Quot.sound]) and nothing else
+  `lake env lean DefinitionAudit.lean`: exit 0, 23 axiom infos, no warnings, no errors
+  verbatim-copy check (scripts/check_challenge_definitions.py, re-run 2026-10-28): PASS --
+    Transfer.lean 37-56, State.lean 29-37, HilbertDilation.lean 441-456 match byte for byte (the
+    Transfer and HilbertDilation ranges moved under the docstring edits; the blocks are unchanged);
+    9 sorry tokens / 9 compared / 9 theorem declarations
+  SHA256SUMS.txt: regenerated over 18 files (the 16 of the 2026-10-27 record plus DefinitionAudit.lean
+    and MATHLIB_DEFINITIONS.md); `shasum -a 256 -c SHA256SUMS.txt`: 18/18 OK
+
+#print axioms for DefinitionAudit.lean (imports Mathlib only; not compared): 23 declarations,
+  21 on exactly [propext, Classical.choice, Quot.sound],
+  2 on no axioms (isSelfAdjoint_iff_star_eq, isCHSHTuple_iff);
+  every one on a subset of [propext, Classical.choice, Quot.sound]: True
+  'DefinitionAudit.matrix_norm_eq_toEuclideanCLM' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.matrix_norm_le_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.euclideanSpace_norm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.matrix_norm_conjTranspose_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.isSelfAdjoint_iff_star_eq' does not depend on any axioms
+  'DefinitionAudit.matrix_isSelfAdjoint_iff_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.matrix_isHermitian_iff_isSelfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.posSemidef_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.posSemidef_isHermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.posSemidef_iff_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.complex_le_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.complex_nonneg_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.trace_eq_sum_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.clm_norm_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.clm_le_opNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.clm_norm_le_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.clm_star_eq_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.clm_isSelfAdjoint_iff_adjoint_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.clm_adjoint_inner_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.withLp_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.withLp_norm_inl' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.withLp_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'DefinitionAudit.isCHSHTuple_iff' does not depend on any axioms
+
+MATHLIB_DEFINITIONS.md: 30 excerpt ranges from 14 pinned Mathlib files, each compared byte for byte
+  against raw.githubusercontent.com at 065356127b1dc0016f66b7283ce0ce2c4055aa55 on 2026-10-28 (all
+  identical; every permalink answered HTTP 200).
+  [Corrected in the round-2 record above: the quoted text was a verbatim slice of the pinned file
+   in all 30 cases, but three labels and their anchors were off by a blank line
+   (Analysis/CStarAlgebra/Matrix.lean 275-286 -> 275-285; Analysis/Complex/Order.lean 34-51 ->
+   35-53; Analysis/Matrix/Order.lean 45-60 -> 46-60), and "HTTP 200" verified the files, not the
+   line anchors.]
+
+----------------------------------------------------------------------------------------------------
+(the record of 2026-10-27 follows, unchanged; its verbatim-check line numbers predate the 2026-10-28
+ docstring edits -- the current ones are above)
+
+tsirelson-contractions -- kernel build record, 2026-10-27 (comparison surface added)
+Toolchain: leanprover/lean4:v4.35.0-rc2
+Mathlib rev: 065356127b1dc0016f66b7283ce0ce2c4055aa55 (lake-manifest.json; required in git form in
+  lakefile.toml; no lake update; cache via `lake exe cache get`)
+Build: lake build (defaultTargets ["TsirelsonContractions", "Challenge", "Solution", "AxiomAudit"]) -> exit 0
+  build log tail (surface build #3, final: Challenge re-elaborated after a docstring edit; the
+  library, Solution and AxiomAudit were up to date; #1 was the first build with Challenge/Solution
+  and was already green):
+    warning: Challenge.lean:256:8: declaration uses `sorry`
+    warning: Challenge.lean:266:8: declaration uses `sorry`
+    warning: Challenge.lean:283:8: declaration uses `sorry`
+    Build completed successfully (8944 jobs).
+  lake build invocations: library session 11 (budget 60), surface session 3 (budget 40)
+  every .lean begins with the module-system header (module / public import / public section)
+  sorry tokens: exactly 9, all in Challenge.lean (the deliberate placeholders of the nine compared
+    theorems; `lake env lean Challenge.lean` -> 9 `declaration uses sorry` warnings, 0 errors);
+    0 elsewhere. axiom / admit / native_decide in sources: 0
+  warnings in the build log: 9 (the nine Challenge placeholders); errors: 0
+  modules re-elaborated with `lake env lean`, exit 0 and empty output: TsirelsonContractions.lean,
+    Parallelogram, Involutions, Dilation, Transfer, State, HilbertDilation; Solution.lean prints the
+    nine axiom infos and nothing else
+  verbatim-copy check (scripts/check_challenge_definitions.py): PASS -- Transfer.lean 34-53,
+    State.lean 29-37, HilbertDilation.lean 437-452 match byte for byte
+
+#print axioms (AxiomAudit.lean, 144 declarations = 135 library + 9 compared; Solution.lean repeats the 9):
+  143 declarations depend on exactly [propext, Classical.choice, Quot.sound]
+  1 declaration  depends on exactly [propext]            (TsirelsonContractions.chsh_mul_self)
+  every one on a subset of [propext, Classical.choice, Quot.sound]: True
+  the nine compared theorems (TsirelsonContractions.Entry.*):
+    'TsirelsonContractions.Entry.chsh_norm_le_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.chsh_norm_le_two_of_contractions_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.noncomm_of_chsh_norm_gt_two_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.bell_correlation_le_sqrt_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.bell_correlation_le_one_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.Hilbert.chsh_norm_le_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.Hilbert.chsh_norm_le_two_of_contractions_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.Hilbert.noncomm_of_chsh_norm_gt_two_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.chsh_norm_le_two_sqrt_two_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+  full list (continuation lines joined):
+    'TsirelsonContractions.norm_apply_le_of_norm_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.sq_add_norm_add_norm_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_norm_le_two_sqrt_two_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_norm_le_two_sqrt_two_of_contractions'' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_sa' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_mul_self' depends on axioms: [propext]
+    'TsirelsonContractions.norm_one_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.norm_four_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.norm_le_one_of_selfAdjoint_involution' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.norm_eq_one_of_selfAdjoint_involution' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.norm_commutator_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_mul_self_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_norm_le_two_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_norm_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.noncomm_of_chsh_norm_gt_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.pauliZ_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.pauliX_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.pauliZ_mul_pauliX_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.pauliZ_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.pauliX_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.amp_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.amp_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.amp_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.amp_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.amp_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'Commute.amp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.IsDilPair.amp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.IsDilPair.pauliDil_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.IsDilPair.pauliDil_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.pauliDil_commute_amp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.amp_commute_pauliDil' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.corner_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.corner_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.corner_amp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.corner_pauliDil' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.corner_amp_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.corner_mul_amp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.l2_opNorm_submatrix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.l2_opNorm_corner_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.mul_self_le_one_of_norm_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.one_sub_mul_self_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.defect_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.defect_isSelfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.defect_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.defect_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.mul_self_add_defect_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.commute_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.commute_defect_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.isDilPair_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.halmos_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.halmos_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.corner_halmos' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.halmos_apply_zero_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₁_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₂_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₃_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₄_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₁_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₂_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₃_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₄_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₁_commute_dil₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₁_commute_dil₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₁_commute_dil₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₂_commute_dil₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₂_commute_dil₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.dil₃_commute_dil₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.compress4_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.compress4_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.compress4_dil₁_mul_dil₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.compress4_dil₁_mul_dil₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.compress4_dil₂_mul_dil₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.compress4_dil₂_mul_dil₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.l2_opNorm_compress4_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.isCHSHContractionTuple_of_isCHSHTuple' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.IsCHSHContractionTuple.chsh_isSelfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.IsCHSHContractionTuple.dil' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.compress4_chsh' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_norm_le_chsh_dil_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_norm_le_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_norm_le_two_of_contractions_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.noncomm_of_chsh_norm_gt_two_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.chsh_norm_le_of_norm_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.re_trace_mul_le_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.abs_re_trace_mul_le_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.trace_mul_eq_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.norm_trace_mul_le_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.trace_mul_chsh_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.bell_correlation_le_sqrt_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.bell_correlation_le_one_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.noncomm_of_bell_correlation_gt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.amp_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.amp_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.amp_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.commute_amp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.pauliDil_commute_amp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.corner_amp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.corner_pauliDil' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.corner_amp_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.corner_mul_amp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.norm_toLp_inl' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.norm_fst_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.opNorm_corner_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.inner_map_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.amp_isSelfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.IsDilPair.pauliDil_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.IsDilPair.pauliDil_isSelfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.IsDilPair.amp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.mul_self_le_one_of_norm_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.defect_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.commute_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.isDilPair_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.halmos_isSelfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.halmos_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.corner_halmos' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.dil₁_isSelfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.dil₄_isSelfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.dil₁_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.dil₄_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.dil₁_commute_dil₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.dil₁_commute_dil₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.dil₁_commute_dil₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.dil₂_commute_dil₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.dil₂_commute_dil₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.dil₃_commute_dil₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.compress4_dil₁_mul_dil₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.compress4_dil₂_mul_dil₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.opNorm_compress4_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.IsCHSHContractionTuple.dil' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.compress4_chsh' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.chsh_norm_le_chsh_dil_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.chsh_norm_le_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.chsh_norm_le_two_of_contractions_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Hilbert.noncomm_of_chsh_norm_gt_two_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.chsh_norm_le_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.chsh_norm_le_two_of_contractions_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.noncomm_of_chsh_norm_gt_two_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.bell_correlation_le_sqrt_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.bell_correlation_le_one_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.Hilbert.chsh_norm_le_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.Hilbert.chsh_norm_le_two_of_contractions_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.Hilbert.noncomm_of_chsh_norm_gt_two_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TsirelsonContractions.Entry.chsh_norm_le_two_sqrt_two_of_contractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Source hashes: SHA256SUMS.txt (shasum -a 256 over the .lean sources, the comparison surface,
+  lakefile.toml, lake-manifest.json, lean-toolchain, scripts/).
